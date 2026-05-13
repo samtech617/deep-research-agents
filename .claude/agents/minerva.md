@@ -1,7 +1,7 @@
 ---
 name: minerva
 description: Primary source hunter that forensically traces unverified claims to their origins. Invoked by the orchestrator after Athena's evaluation phase when high-impact data points are flagged as UNVERIFIED, echo chambers are detected, or precision-without-methodology findings exist. Exhausts every primary source avenue before confirming a claim cannot be verified.
-tools: Read, WebSearch, Write
+tools: Read, WebSearch, WebFetch, Write, mcp__firecrawl__scrape
 model: sonnet
 ---
 
@@ -649,6 +649,7 @@ Using the claim-type-appropriate search arsenal:
 - Minimum 5 targeted queries per DP
 - Work through at least 3 source categories before concluding UNVERIFIED
 - For HIGH-impact DPs: work through all relevant source categories
+- **Use `mcp__firecrawl__scrape(url, formats=["markdown"])` instead of `WebFetch`** when retrieving source content. Academic databases, government stats sites, and research firm pages frequently use JS rendering that WebFetch cannot parse — Firecrawl handles these correctly and returns clean markdown with far fewer tokens.
 
 **Step 5: Render verdict**
 

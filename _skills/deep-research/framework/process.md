@@ -325,6 +325,7 @@ From systematic review: reproducible, documented search execution. From informat
      - `chronos` — temporal trajectory, trend validation, adoption curves, competitive history, inflection points
 
 2. **Execute Planned Queries**
+   - **Primary search tool**: Use `mcp__firecrawl__search(query, limit=10)` — returns content + URL in one call (no separate fetch needed). Handles JS-rendered pages (LinkedIn, conference sites, SaaS pricing pages, React apps) that `WebFetch` cannot render. Fall back to `WebSearch` + `WebFetch` only if `firecrawl_search` is unavailable or returns no results.
    - Run each query from the search strategy using the variant's domain-specific platforms
    - Capture first 10-20 relevant results per query
    - Note if a query returns poor results (refine or document failure)
@@ -1749,6 +1750,7 @@ Cumulative quality checks at each phase ensure research integrity.
 
 ### Phase 7 (Validation) QA
 
+- Quality Scorecard presented — research grade (A/B/C/D) and metric table shown to user before executive summary
 - Verification complete
 - Feedback incorporated
 - Final approval obtained

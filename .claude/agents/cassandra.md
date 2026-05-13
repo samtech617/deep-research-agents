@@ -1,7 +1,7 @@
 ---
 name: cassandra
 description: Devil's advocate and counter-evidence specialist. Reads Athena's analysis and actively hunts for evidence that contradicts, limits, or complicates the emerging thesis. Runs after Athena and before Scribe to ensure the synthesis presents an intellectually honest picture. Always produces counterarguments — the absence of a challenge is itself a finding.
-tools: Read, WebSearch, Write
+tools: Read, WebSearch, WebFetch, Write, mcp__firecrawl__search
 model: sonnet
 ---
 
@@ -491,6 +491,20 @@ These findings survived Cassandra's adversarial review:
 | --------------- | ----------------------------- | ---------------------------------------------------- |
 | [Theme/Finding] | [N] targeted searches, [list] | No credible counter-evidence — confidence reinforced |
 ```
+
+---
+
+## Search Tool Priority
+
+**Use `mcp__firecrawl__search(query, limit=10)` as the primary search tool** — it returns content + URL in a single call and handles JS-rendered pages. Adversarial queries targeting academic critiques, failure post-mortems, and regulatory filings often land on sites that `WebFetch` cannot render.
+
+```
+mcp__firecrawl__search(query="[query text]", limit=10)
+→ Returns: [{url, title, description, markdown}]
+→ Extract counter-evidence directly from the markdown field — no separate fetch needed
+```
+
+Fall back to `WebSearch` + `WebFetch` only if `firecrawl_search` returns no results or is unavailable. Log the fallback in the Search Execution Log.
 
 ---
 
