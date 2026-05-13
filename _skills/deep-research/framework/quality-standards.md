@@ -519,6 +519,49 @@ Common quality failures and how to address them.
 
 ---
 
+## 9. Research Quality Scorecard
+
+Athena writes this scorecard to the bottom of `_analysis_registry.md` after completing its evaluation pass. Scribe includes it verbatim in every output format, immediately after the executive summary.
+
+### Scorecard Format
+
+```markdown
+## Quality Scorecard
+
+| Metric                   | Value          | Target | Status      |
+| ------------------------ | -------------- | ------ | ----------- |
+| HIGH confidence claims   | X%             | ≥30%   | PASS / FAIL |
+| MEDIUM confidence claims | X%             | 40–50% | PASS / FAIL |
+| LOW confidence claims    | X%             | ≤20%   | PASS / FAIL |
+| UNVERIFIED claims        | X%             | ≤10%   | PASS / FAIL |
+| Tier 1–3 sources         | X%             | ≥40%   | PASS / FAIL |
+| Angles covered           | N/N            | 100%   | PASS / FAIL |
+| Must-finds found         | N/N            | 100%   | PASS / FAIL |
+| Gaps documented          | Yes/No         | Yes    | PASS / FAIL |
+| Counter-evidence ran     | Yes/No/Skipped | —      | INFO        |
+
+**Overall research grade**: A / B / C / D
+```
+
+### Grading Scale
+
+| Grade | Criteria                  |
+| ----- | ------------------------- |
+| A     | All PASS/FAIL targets met |
+| B     | 1–2 targets missed        |
+| C     | 3–4 targets missed        |
+| D     | ≥5 targets missed         |
+
+### Calculation Notes
+
+- Confidence distribution percentages are calculated from all DPs with status INCLUDE or INCLUDE WITH CAVEAT (excluding EXCLUDEd DPs)
+- Tier distribution uses the same filtered set
+- "Angles covered" = angles with at least 5 DPs / total planned angles
+- "Must-finds found" = must-find items from `_plan.md` with status VERIFIED or INCLUDE / total must-finds
+- "Counter-evidence ran" = Yes if Cassandra completed; Skipped if depth=Exploratory; No if skipped for other reason
+
+---
+
 ## Changelog
 
 | Version | Date       | Changes           |

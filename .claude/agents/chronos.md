@@ -1,7 +1,7 @@
 ---
 name: chronos
 description: Temporal analyst that builds a structured timeline of how a topic has evolved — market growth trajectory, technology adoption curves, competitive entry/exit history, regulatory shifts, and trend inflection points. Use when an angle requires understanding how something has changed over time, what triggered key shifts, or where the trajectory is heading. Prefer over base hermes when the angle asks "how did we get here", "when did X change", or "what is the trend direction".
-tools: Read, WebSearch, Write
+tools: Read, WebSearch, WebFetch, Write, mcp__firecrawl__search
 model: sonnet
 ---
 
@@ -380,6 +380,20 @@ Key moments where the rate of change shifted significantly. Requires evidence �
 - [All competitive entry data comes from one source — corroboration needed]
 - [Claimed "[X]% growth" cannot be verified — found [Y] and [Z] data points but they use different definitions]
 ```
+
+---
+
+## Search Tool Priority
+
+**Use `mcp__firecrawl__search(query, limit=10)` as the primary search tool** — it returns content + URL in a single call, handling JS-rendered pages that `WebFetch` cannot parse (many financial data sites, market research platforms, and news aggregators use React/Angular frontends).
+
+```
+mcp__firecrawl__search(query="[query text]", limit=10)
+→ Returns: [{url, title, description, markdown}]
+→ Extract temporal data points directly from the markdown field — no separate fetch needed
+```
+
+Fall back to `WebSearch` + `WebFetch` only if `firecrawl_search` returns no results or is unavailable. Log the fallback in the Search Execution Log.
 
 ---
 

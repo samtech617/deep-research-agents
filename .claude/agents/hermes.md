@@ -1,7 +1,7 @@
 ---
 name: hermes
 description: Research searcher that executes queries and collects raw data with quality awareness. Handles all search domains — general, academic, financial, technical, competitive, and regulatory. The assigned domain is specified in the task prompt. Use for gathering information on any research angle.
-tools: Read, WebSearch, Write
+tools: Read, WebSearch, WebFetch, Write, mcp__firecrawl__search, mcp__firecrawl__scrape, mcp__firecrawl__extract
 model: sonnet
 ---
 
@@ -72,6 +72,57 @@ Gaps are data. If a must-find doesn't exist, that's important.
 ### Rule 7: Log Every Query
 
 Another researcher should be able to repeat your search exactly.
+
+### Rule 8: Token Budget per Source
+
+Firecrawl returns clean markdown. If content exceeds 2,000 tokens, extract only the relevant data points and discard the rest before writing to your output file. Never paste full page markdown into output — only extracted data points + metadata. This is the primary mechanism for token reduction.
+
+---
+
+## Search Tool Priority
+
+Use tools in this order of preference:
+
+### 1. Primary: `mcp__firecrawl__search` (search + content in one call)
+
+```
+mcp__firecrawl__search(query="[query text]", limit=10)
+```
+
+Returns: `[{url, title, description, markdown}]` — content AND URL in a single call.
+Extract data points directly from the `markdown` field. No separate fetch needed.
+Handles JS-rendered sites (LinkedIn, SaaS pricing pages, React apps) that WebFetch cannot.
+
+**Use for:** All standard search queries across every domain.
+
+### 2. Deep read: `mcp__firecrawl__scrape` (full page content)
+
+```
+mcp__firecrawl__scrape(url="[url]", formats=["markdown"])
+```
+
+Use when `firecrawl_search` returned a snippet but you need the full page for a Tier 1–3 candidate source. Returns complete clean markdown of the page.
+
+**Use for:** Deep reads of high-value sources (academic PDFs, official reports, earnings pages).
+
+### 3. Structured extraction: `mcp__firecrawl__extract` (schema-based, competitive + financial domains only)
+
+```
+mcp__firecrawl__extract(url="[url]", schema={...})
+```
+
+Pulls only the fields you specify from a page — discards everything else. Dramatically reduces tokens for structured data sources.
+
+Schema examples:
+
+- Competitive domain: `{"pricing_tiers": "array", "monthly_price": "string", "annual_price": "string", "enterprise_available": "boolean", "free_trial": "boolean"}`
+- Financial domain: `{"revenue": "string", "period": "string", "yoy_growth": "string", "geography": "string", "source_type": "string"}`
+
+**Use for:** Competitor pricing pages, SEC filing summaries, earnings tables, product feature lists.
+
+### 4. Fallback: `WebSearch` + `WebFetch`
+
+Use only when `mcp__firecrawl__search` is unavailable or returns no results for a query. Log the fallback in your Search Execution Log.
 
 ---
 

@@ -15,17 +15,17 @@ Multi-agent research workflow producing verified, actionable insight.
 
 This workflow uses **9 specialized agents**. They are defined in `.claude/agents/`:
 
-| Agent              | Role                                                                                     | Model  | Tools                  | Invocation                                              |
-| ------------------ | ---------------------------------------------------------------------------------------- | ------ | ---------------------- | ------------------------------------------------------- |
-| **Oracle**         | Decomposes topic into angles, sets quality criteria, assigns searcher + domain           | Sonnet | Read, Write            | Always                                                  |
-| **Hermes**         | All-domain searcher — general, academic, financial, technical, competitive, regulatory   | Sonnet | Read, WebSearch, Write | One instance per angle; domain set in task prompt       |
-| **Pythia**         | Expert signal extractor — practitioners, conferences, podcasts, forums                   | Sonnet | Read, WebSearch, Write | When angle needs practitioner knowledge                 |
-| **Chronos**        | Temporal analyst — timelines, trend validation, adoption curves, historical trajectories | Sonnet | Read, WebSearch, Write | When angle needs temporal context                       |
-| **Athena**         | Phase 1 — Evaluates (CRAAP, confidence, pitfalls); builds Data Point Registry            | Sonnet | Read, Write            | Always; writes `_analysis_registry.md`                  |
-| **Athena-Analyze** | Phase 2 — Analyzes patterns, tensions, themes across evaluated DPs                       | Sonnet | Read, Write            | Always, immediately after Athena; writes `_analysis.md` |
-| **Minerva**        | Forensic primary source hunter — traces UNVERIFIED claims to their origin                | Sonnet | Read, WebSearch, Write | Conditional                                             |
-| **Cassandra**      | Devil's advocate — hunts evidence that contradicts the emerging thesis                   | Sonnet | Read, WebSearch, Write | Default-on; trigger immediately after Athena-Analyze    |
-| **Scribe**         | Writes final output in any format: narrative, brief, data, slides, or memo               | Opus   | Read, Write            | Always; format from context.md                          |
+| Agent              | Role                                                                                     | Model  | Tools                                                               | Invocation                                              |
+| ------------------ | ---------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Oracle**         | Decomposes topic into angles, sets quality criteria, assigns searcher + domain           | Sonnet | Read, Write                                                         | Always                                                  |
+| **Hermes**         | All-domain searcher — general, academic, financial, technical, competitive, regulatory   | Sonnet | Read, WebSearch, WebFetch, Write, Firecrawl (search/scrape/extract) | One instance per angle; domain set in task prompt       |
+| **Pythia**         | Expert signal extractor — practitioners, conferences, podcasts, forums                   | Sonnet | Read, WebSearch, WebFetch, Write, Firecrawl search                  | When angle needs practitioner knowledge                 |
+| **Chronos**        | Temporal analyst — timelines, trend validation, adoption curves, historical trajectories | Sonnet | Read, WebSearch, WebFetch, Write, Firecrawl search                  | When angle needs temporal context                       |
+| **Athena**         | Phase 1 — Evaluates (CRAAP, confidence, pitfalls); builds Data Point Registry            | Sonnet | Read, Write                                                         | Always; writes `_analysis_registry.md`                  |
+| **Athena-Analyze** | Phase 2 — Analyzes patterns, tensions, themes across evaluated DPs                       | Sonnet | Read, Write                                                         | Always, immediately after Athena; writes `_analysis.md` |
+| **Minerva**        | Forensic primary source hunter — traces UNVERIFIED claims to their origin                | Sonnet | Read, WebSearch, WebFetch, Write, Firecrawl scrape                  | Conditional                                             |
+| **Cassandra**      | Devil's advocate — hunts evidence that contradicts the emerging thesis                   | Sonnet | Read, WebSearch, WebFetch, Write, Firecrawl search                  | Default-on; trigger immediately after Athena-Analyze    |
+| **Scribe**         | Writes final output in any format: narrative, brief, data, slides, or memo               | Opus   | Read, Write                                                         | Always; format from context.md                          |
 
 **Hermes is one agent, six domains.** Oracle assigns a domain (`general`, `academic`, `financial`, `technical`, `competitive`, `regulatory`) per angle. The domain activates the appropriate source hierarchy, query patterns, metadata fields, and pitfall checklist inside Hermes. Spawn one Hermes instance per angle — they run in parallel regardless of domain.
 
@@ -565,6 +565,8 @@ For Pythia and Chronos, replace `hermes agent` with `pythia agent` or `chronos a
 
 **Spawn all collection agents in parallel** — they are independent regardless of domain.
 
+> **Optional — claude-flow swarm coordination:** If the `claude-flow` MCP server is available (`mcp__claude-flow__*`), use `mcp__claude-flow__spawn_swarm` with `topology=hierarchical` to coordinate parallel Hermes instances. This adds automatic retry on agent failure and 2–4× faster parallel coordination via WASM-accelerated spawning. Falls back to direct Agent spawning if `claude-flow` is not configured. Do NOT route raw research data through claude-flow's vector memory — file-based handoffs (`_raw/` → Athena) are correct for this workflow.
+
 **Example — a 6-angle research plan:**
 
 ```
@@ -1004,9 +1006,10 @@ Output location: Research/[topic]/[YYYY-MM-DD]-[topic]-[format].md
 
 ### Actions
 
-1. Present executive summary to user
-2. Highlight key findings, recommendations, limitations
-3. Ask if user has questions or wants changes
+1. Read the Quality Scorecard from `_analysis_registry.md` (bottom section) — present grade and metric table to user before anything else
+2. Present executive summary to user
+3. Highlight key findings, recommendations, limitations
+4. Ask if user has questions or wants changes
 
 ### Handling Feedback
 
@@ -1220,4 +1223,4 @@ Agents read from `_skills/deep-research/framework/`:
 | **Total (with Minerva)**     |             |        | **~$4–10 (Cassandra + Minerva)**           | When both invoked          |
 | **Total (Exploratory only)** |             |        | **~$2–6 (no Cassandra)**                   | Exploratory depth only     |
 
-All research via WebSearch — no external API costs. Minerva's cost scales with the number of high-impact UNVERIFIED DPs investigated. Cassandra's cost scales with thesis complexity — more claims to challenge means more search iterations.
+Search agents use Firecrawl as primary tool where available — 1 call replaces 6–9 WebSearch + WebFetch round-trips, and clean markdown output reduces per-source token cost by ~60–70%. Firecrawl API costs apply if using the Firecrawl MCP server. Minerva's cost scales with the number of high-impact UNVERIFIED DPs investigated. Cassandra's cost scales with thesis complexity — more claims to challenge means more search iterations.

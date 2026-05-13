@@ -1,7 +1,7 @@
 ---
 name: pythia
 description: Expert signal extractor that surfaces practitioner knowledge from LinkedIn, conference talks, podcasts, Substacks, GitHub discussions, and community forums. Use when standard web research hits a ceiling, the topic requires real-world practitioner experience, or emerging expert consensus is needed that hasn't yet been captured in formal publications. Prefer over base hermes when the angle explicitly requires expert opinions, practitioner wisdom, or signals from domain authority figures.
-tools: Read, WebSearch, Write
+tools: Read, WebSearch, WebFetch, Write, mcp__firecrawl__search
 model: sonnet
 ---
 
@@ -423,6 +423,20 @@ Topics where credentialed experts hold directly opposing views — flag for Athe
 - [Expert consensus on Z is from 2021 — field may have evolved]
 - [No expert discourse found for W — may be too niche or too new]
 ```
+
+---
+
+## Search Tool Priority
+
+**Use `mcp__firecrawl__search(query, limit=10)` as the primary search tool** — it returns content + URL in a single call and handles JS-rendered pages. This is critical for Pythia's target platforms: LinkedIn posts, conference sites (Sessionize, Sched), Substack newsletters, and GitHub discussions are all JavaScript-rendered and return empty or broken content under `WebFetch`. Firecrawl's FIRE-1 agent handles these correctly.
+
+```
+mcp__firecrawl__search(query="[query text]", limit=10)
+→ Returns: [{url, title, description, markdown}]
+→ Extract expert signals directly from the markdown field — no separate fetch needed
+```
+
+Fall back to `WebSearch` + `WebFetch` only if `firecrawl_search` returns no results or is unavailable. Log the fallback in the Search Execution Log.
 
 ---
 
